@@ -560,7 +560,7 @@ function renderStudentCard(s, opts = {}){
   div.className = "col card" + (isMe ? " me-card" : "");
 
   const deleteBtn = opts.showDelete
-    ? `<button class="btn btn-gray btn-delete-student" data-name="${s.name}" style="width:auto; margin-top:10px; padding:8px 14px; font-size:13px;">🗑 결과 삭제</button>`
+    ? `<button class="btn btn-gray btn-delete-student" data-name="${s.id ?? s.name}" style="width:auto; margin-top:10px; padding:8px 14px; font-size:13px;">🗑 결과 삭제</button>`
     : "";
 
   if(!s.finished){
@@ -660,7 +660,7 @@ function showTeacherGroupDetail(groupId){
 
   teacherDetailUnsub = fb.onSnapshot(fb.collection(db, "groups", String(groupId), "students"), snapshot => {
     const map = {};
-    snapshot.docs.forEach(d => { map[d.id] = d.data(); });
+    snapshot.docs.forEach(d => { map[d.id] = { ...d.data(), id: d.id }; });
     renderTeacherDetail(map);
   }, err => console.error("Firestore 구독 오류(모둠 상세):", err));
 }
@@ -694,6 +694,7 @@ async function deleteStudent(name){
     await fb.deleteDoc(fb.doc(db, "groups", String(currentTeacherGroupId), "students", name));
   } catch(err){
     console.error("Firestore 삭제 오류(학생):", err);
+    alert("삭제 중 오류가 발생했습니다: " + err.message);
   }
 }
 

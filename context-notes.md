@@ -113,3 +113,11 @@
 - `renderTeacherDetail`(교사 화면)은 기존 `<table id="teacher-detail-table">`을 제거하고 `<div class="row" id="teacher-detail-cards">`로 교체, `renderStudentCard(s, { characters, showDelete: true })`로 카드 생성. 삭제 버튼은 카드 내부의 `.btn-delete-student`로 렌더링되며, 렌더 후 기존과 동일하게 `deleteStudent(name)`에 이벤트 연결.
 - `#teacher-group-detail`에 학생 결과화면과 동일한 insight-box(탐구 질문/답변 예시 grid)를 복제 추가 - 교사도 모둠 선택 시 학생들이 보는 탐구 질문/답변 예시를 함께 볼 수 있음.
 - 진행 중인 학생(미완료) 카드는 캐릭터/통계 없이 "진행 중 · 카드 X/Y" + 선택 기록만 표시(기존 표 로직과 동일한 분기 유지).
+
+## 추가 결정 사항 - 교사 화면 "결과 삭제" 버튼 동작 안 함 버그 수정
+
+- 증상: 교사 화면에서 "🗑 결과 삭제" 클릭 → 확인 팝업에서 확인 → 카드가 사라지지 않고 그대로 남음. 콘솔에 에러도 없음.
+- 원인: `renderStudentCard`의 삭제 버튼이 `data-name="${s.name}"`(문서의 `name` 필드 값)을 키로 사용했는데, 과거(이름 기반 구조 변경 이전)에 생성된 일부 학생 문서는 문서ID와 `name` 필드 값이 다름(예: 문서ID="1", name="1번 학생"). `deleteDoc`은 존재하지 않는 문서ID("1번 학생")를 삭제 요청해도 에러 없이 조용히 성공 처리되므로, 실제 문서("1")는 삭제되지 않고 화면도 그대로 유지됨.
+- 수정: `showTeacherGroupDetail`의 `onSnapshot` 콜백에서 `map[d.id] = { ...d.data(), id: d.id }`로 실제 Firestore 문서ID를 함께 보관. `renderStudentCard`의 삭제 버튼 `data-name`을 `s.id ?? s.name`으로 변경해 항상 실제 문서ID를 기준으로 삭제하도록 함.
+- 추가: `deleteStudent`의 catch 블록에 `alert(...)` 추가 - 기존엔 `console.error`만 남아 교사가 실패를 알 수 없었음. 향후 권한 오류 등 발생 시 바로 화면에 표시됨.
+- 참고: 새로 생성되는 학생 문서는 문서ID와 `name` 필드가 항상 동일(둘 다 `state.name`)하므로 이번 수정은 새 데이터에는 영향 없음.

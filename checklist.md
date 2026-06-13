@@ -31,7 +31,7 @@
 - [x] state/initState/Firestore 구조에서 groupSize·myNum·studentNum 제거, 이름 기반으로 변경
 - [x] 결과화면·교사화면을 고정 인원 루프 대신 실제 학생 문서 기준으로 동적 표시
 - [x] node --check로 JS 문법 점검 완료
-- [ ] 사용자가 변경사항 git add/commit/push (커밋: 시작화면 입력 변경 - 모둠 선택 + 이름)
+- [x] 사용자가 변경사항 git add/commit/push (통합 커밋 bcc2852로 푸시 완료)
 
 ## 추가 작업 - 상황 카드 5종 교체 + 교사 카드 선택
 
@@ -42,26 +42,26 @@
 - [x] 결과/교사 화면 "카드 X/Y" 표시에 학생별 cardCount 사용하도록 변경
 - [x] 누락된 `</script></body></html>` 중복 블록 제거 (기존 버그)
 - [x] node --check로 JS 문법 점검 완료
-- [ ] 사용자가 변경사항 git add/commit/push (커밋: 상황 카드 5종 교체 + 교사 카드 선택 기능)
+- [x] 사용자가 변경사항 git add/commit/push (통합 커밋 bcc2852로 푸시 완료)
 
 ## 추가 작업 - 결과 화면 탐구 질문 변경 + 선택 기록 표시
 
 - [x] 탐구 질문 3개로 교체("왜 친구들마다 결과가 다를까요?" 등), 기존 4번 질문 제거
 - [x] 학생별 선택 기록(state.choices)을 추적해 Firestore에 저장(`choices` 필드)
 - [x] 결과 화면에서 각 학생 카드별로 "선택 기록"(카드 → 고른 선택지) 목록 표시
-- [ ] 사용자가 변경사항 git add/commit/push (커밋: 결과 화면 탐구 질문 변경 + 학생별 선택 기록 표시)
+- [x] 사용자가 변경사항 git add/commit/push (통합 커밋 bcc2852로 푸시 완료)
 
 ## 추가 작업 - 탐구 질문 재변경 + 답변 예시 추가
 
 - [x] 탐구 질문 3개를 새 문항(돈/시간/마음 결과, 좋았던/아쉬웠던 선택, 다시 고른다면)으로 교체
 - [x] 질문 아래에 빈칸 채우기 형식의 "답변 예시" 3개를 빨간색 텍스트로 추가
-- [ ] 사용자가 변경사항 git add/commit/push (커밋: 탐구 질문 재변경 + 답변 예시 추가)
+- [x] 사용자가 변경사항 git add/commit/push (통합 커밋 bcc2852로 푸시 완료)
 
 ## 추가 작업 - 화면 레이아웃 정리 (다단 배치)
 
 - [x] 탐구 질문/답변 예시를 2단(좌: 질문, 우: 답변 예시) 레이아웃으로 변경
 - [x] 시작화면: "모둠 선택"과 "이름" 입력을 가로로 나란히 배치
-- [ ] 사용자가 변경사항 git add/commit/push (커밋: 탐구 질문·답변 예시 2단 배치 + 시작화면 입력 가로 정렬)
+- [x] 사용자가 변경사항 git add/commit/push (통합 커밋 bcc2852로 푸시 완료)
 
 ## 추가 작업 - 탐구질문/답변 정렬 + 교사 학생 결과 삭제
 
@@ -69,7 +69,7 @@
 - [x] Firestore deleteDoc import 추가
 - [x] 교사 모둠 상세 표에 "삭제" 버튼 열 추가, 클릭 시 해당 학생 문서 삭제(`groups/{groupId}/students/{name}`)
 - [x] node --check로 JS 문법 점검 완료
-- [ ] 사용자가 변경사항 git add/commit/push (커밋: 탐구질문/답변 높이·굵은글씨 정렬 + 교사 학생 결과 삭제 기능)
+- [x] 사용자가 변경사항 git add/commit/push (통합 커밋 bcc2852로 푸시 완료)
 
 ## 추가 작업 - 시작화면 꾸미기 + 인사이트 박스 정리
 
@@ -78,7 +78,7 @@
 - [x] 이름 입력칸(input[type=text])에 모둠 선택(select)과 동일한 테두리 스타일 적용
 - [x] 시작화면 라벨에 이모지 추가(👥 모둠 선택, ✏️ 이름), 버튼에 이모지 추가(🚀 게임 시작)
 - [x] 인사이트 박스: "탐구 질문"/"✏️ 답변 예시" 헤더 행만 제거(질문 3개·답변 예시 3개 내용은 그대로 유지), 한 줄 위로 당김
-- [ ] 사용자가 변경사항 git add/commit/push (커밋: 시작화면 디자인 개선 + 인사이트 박스 헤더 행 정리)
+- [x] 사용자가 변경사항 git add/commit/push (통합 커밋 bcc2852로 푸시 완료)
 
 ## 추가 작업 - 교사 화면 결과 카드형 표시
 
@@ -88,4 +88,12 @@
 - [x] 교사 화면에도 학생 결과화면과 동일한 인사이트 박스(탐구 질문/답변 예시) 추가
 - [x] `renderTeacherDetail`이 renderStudentCard로 카드 렌더링 + 삭제 버튼(.btn-delete-student) 연결 유지
 - [x] node --check로 JS 문법 점검 완료
-- [ ] 사용자가 변경사항 git add/commit/push (커밋: 교사 화면을 학생 결과 화면과 동일한 카드형 UI로 통일)
+- [x] 사용자가 변경사항 git add/commit/push (통합 커밋 bcc2852로 푸시 완료)
+
+## 추가 작업 - 교사 화면 "결과 삭제" 버튼 동작 안 함 버그 수정
+
+- [x] 삭제 버튼의 `data-name`을 `s.name`(이름 필드) 대신 `s.id`(실제 Firestore 문서 ID)로 변경 - 과거 데이터는 문서ID와 name 필드가 달라 삭제가 조용히 무시되던 문제
+- [x] `showTeacherGroupDetail`의 onSnapshot에서 `map[d.id] = { ...d.data(), id: d.id }`로 문서ID 보존
+- [x] `deleteStudent` 오류 시 `alert()`로 사용자에게 표시(기존엔 콘솔 로그만 남아 조용히 실패)
+- [x] node --check로 JS 문법 점검 완료
+- [ ] 사용자가 변경사항 git add/commit/push (커밋: 교사 화면 결과 삭제 버튼 버그 수정 - 문서ID 기준 삭제 + 오류 알림)
