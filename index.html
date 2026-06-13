@@ -22,9 +22,9 @@
   }
   .topbar{display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;}
   .title{display:flex; align-items:center; gap:10px;}
-  .title h1{font-size:24px; margin:0;}
-  .subtitle{font-size:13px; color:#666; margin:4px 0 0 0;}
-  .logo{font-size:28px;}
+  .title h1{font-size:34px; margin:0;}
+  .subtitle{font-size:14px; color:#666; margin:4px 0 0 0;}
+  .logo{font-size:40px;}
   button{font-family:inherit; cursor:pointer;}
   .btn{
     border:none; border-radius:10px; padding:12px 20px; font-weight:bold; font-size:15px;
@@ -39,7 +39,7 @@
   .card.me-card{border-color:var(--blue); background:#eef3ff;}
   .row{display:flex; gap:16px; flex-wrap:wrap;}
   .col{flex:1; min-width:280px;}
-  select, input[type=number], input[type=password]{
+  select, input[type=number], input[type=password], input[type=text]{
     width:100%; padding:12px; border:2px solid var(--line); border-radius:10px; font-size:15px; margin-bottom:12px;
   }
   label{font-weight:bold; display:block; margin-bottom:6px;}
@@ -117,20 +117,32 @@
 <!-- 시작 화면 -->
 <div id="screen-start" class="card">
   <div id="notice-firebase" class="notice hidden"></div>
-  <label>모둠 번호 (선생님 화면에서 구분용, 모둠원과 동일하게 입력)</label>
-  <input type="number" id="input-group-id" min="1" max="20" value="1">
+  <div style="text-align:center; margin-bottom:20px;">
+    <div style="font-size:40px; line-height:1;">🎲 💰 ⏰ 😊</div>
+    <p style="font-size:15px; color:#555; margin:10px 0 0 0; line-height:1.6;">
+      모둠 친구들과 각자 자기 패드로 진행하는 선택 게임이에요.<br>
+      상황 카드마다 돈·시간·마음을 생각하며 선택하고, 그 결과를 모둠 친구들과 비교해 보세요!
+    </p>
+  </div>
+  <div style="display:flex; gap:16px; flex-wrap:wrap;">
+    <div style="flex:1; min-width:160px;">
+      <label>👥 모둠 선택</label>
+      <select id="select-group-id">
+        <option value="1">1모둠</option>
+        <option value="2">2모둠</option>
+        <option value="3">3모둠</option>
+        <option value="4">4모둠</option>
+        <option value="5">5모둠</option>
+      </select>
+    </div>
+    <div style="flex:1; min-width:160px;">
+      <label>✏️ 이름</label>
+      <input type="text" id="input-name" placeholder="예: 이창민">
+    </div>
+  </div>
 
-  <label>모둠원 수</label>
-  <select id="select-group-size">
-    <option value="2">2명</option>
-    <option value="3" selected>3명</option>
-    <option value="4">4명</option>
-  </select>
-
-  <label>내 번호 (모둠에서 몇 번 학생인가요?)</label>
-  <select id="select-my-num"></select>
-
-  <button class="btn btn-green" id="btn-start" style="margin-top:8px;">게임 시작</button>
+  <div class="error-text" id="start-error"></div>
+  <button class="btn btn-green" id="btn-start" style="margin-top:8px;">🚀 게임 시작</button>
 </div>
 
 <!-- 학생 게임 화면 -->
@@ -161,10 +173,14 @@
   <div class="row" id="result-summary"></div>
   <div class="insight-box">
     <strong>💬 다음 활동으로 이어지는 탐구 질문</strong>
-    <p>1. 돈을 가장 많이 아낀 선택이 항상 가장 좋은 선택일까요?</p>
-    <p>2. 마음이 가장 높았던 친구는 어떤 선택을 많이 했나요?</p>
-    <p>3. 돈·시간·마음을 함께 생각하면 왜 더 좋은 선택을 할 수 있을까요?</p>
-    <p>4. 우리 모둠이 찾은 합리적인 선택의 공통점은 무엇인가요?</p>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px 24px; margin-top:8px; align-items:start;">
+      <p style="font-weight:bold; margin:0;">1. 왜 (돈 / 시간 / 마음) 결과가 (높게 / 낮게) 나왔나요?</p>
+      <p style="font-weight:bold; margin:0; color:#d33;">1. 저는 ______을/를 선택해서 ______ 결과가 높게 / 낮게 나왔습니다.</p>
+      <p style="font-weight:bold; margin:0;">2. 고른 선택 중 가장 (좋았던 / 아쉬웠던) 선택은 무엇인가요? 이유는 무엇인가요?</p>
+      <p style="font-weight:bold; margin:0; color:#d33;">2. 가장 좋았던 / 아쉬웠던 선택은 ______입니다. 왜냐하면 ______ 때문입니다.</p>
+      <p style="font-weight:bold; margin:0;">3. 다시 고른다면 어떤 선택을 바꾸고 싶나요? 이유는 무엇인가요?</p>
+      <p style="font-weight:bold; margin:0; color:#d33;">3. 다시 고른다면 ______을 바꾸겠습니다. 그 이유는 ______입니다.</p>
+    </div>
   </div>
 </div>
 
@@ -187,6 +203,13 @@
   <h2>👩‍🏫 교사 대시보드 - 실시간 진행 상황</h2>
   <div id="notice-firebase-teacher" class="notice hidden"></div>
 
+  <div id="teacher-card-select" style="border:2px solid var(--line); border-radius:12px; padding:14px; margin-bottom:16px;">
+    <h3 style="margin-top:0;">상황 카드 선택 (학생 화면에 표시될 카드, 기본 전체 선택)</h3>
+    <div id="card-checkboxes"></div>
+    <button class="btn btn-green" id="btn-save-cards" style="margin-top:8px;">저장</button>
+    <div class="error-text" id="card-save-msg"></div>
+  </div>
+
   <div id="teacher-group-list">
     <h3>모둠을 선택하세요</h3>
     <div id="teacher-group-buttons"></div>
@@ -195,7 +218,18 @@
   <div id="teacher-group-detail" class="hidden">
     <button class="btn btn-outline" id="btn-back-groups">← 모둠 목록</button>
     <h3 id="teacher-detail-title"></h3>
-    <div id="teacher-detail-table"></div>
+    <div class="row" id="teacher-detail-cards"></div>
+    <div class="insight-box">
+      <strong>💬 다음 활동으로 이어지는 탐구 질문</strong>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px 24px; margin-top:8px; align-items:start;">
+        <p style="font-weight:bold; margin:0;">1. 왜 (돈 / 시간 / 마음) 결과가 (높게 / 낮게) 나왔나요?</p>
+        <p style="font-weight:bold; margin:0; color:#d33;">1. 저는 ______을/를 선택해서 ______ 결과가 높게 / 낮게 나왔습니다.</p>
+        <p style="font-weight:bold; margin:0;">2. 고른 선택 중 가장 (좋았던 / 아쉬웠던) 선택은 무엇인가요? 이유는 무엇인가요?</p>
+        <p style="font-weight:bold; margin:0; color:#d33;">2. 가장 좋았던 / 아쉬웠던 선택은 ______입니다. 왜냐하면 ______ 때문입니다.</p>
+        <p style="font-weight:bold; margin:0;">3. 다시 고른다면 어떤 선택을 바꾸고 싶나요? 이유는 무엇인가요?</p>
+        <p style="font-weight:bold; margin:0; color:#d33;">3. 다시 고른다면 ______을 바꾸겠습니다. 그 이유는 ______입니다.</p>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -221,11 +255,11 @@ let db = null;
 let fb = {};
 if (FIREBASE_READY) {
   const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
-  const { getFirestore, doc, setDoc, onSnapshot, collection, serverTimestamp } =
+  const { getFirestore, doc, getDoc, setDoc, deleteDoc, onSnapshot, collection, serverTimestamp } =
     await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
   const app = initializeApp(firebaseConfig);
   db = getFirestore(app);
-  fb = { doc, setDoc, onSnapshot, collection, serverTimestamp };
+  fb = { doc, getDoc, setDoc, deleteDoc, onSnapshot, collection, serverTimestamp };
 } else {
   document.getElementById("notice-firebase").classList.remove("hidden");
   document.getElementById("notice-firebase").textContent =
@@ -236,64 +270,95 @@ if (FIREBASE_READY) {
 }
 
 /* ============================================================
-   샘플 상황 카드 (구조 검증용 - 추후 실제 콘텐츠로 교체)
+   상황 카드 전체 목록 (교사가 사용할 카드를 선택, 기본은 전체 선택)
 ============================================================ */
-const CARDS = [
+const ALL_CARDS = [
   {
     title: "상황 카드 1 · 문구점",
-    situation: "용돈 5,000원이 있습니다. 문구점에서 무엇을 살까요?",
+    situation: "토요일 오전, 문구점에 왔습니다. 다음 주 학교생활에 필요한 물건도 있고, 갖고 싶은 물건도 있습니다. 무엇을 선택할까요?",
     choices: [
-      { num:1, emoji:"🖊️", label:"반짝 캐릭터 펜", money:-3000, time:0, mind:-1, text:"예쁘지만 금방 고장이 나서 아쉬웠습니다." },
-      { num:2, emoji:"🍪", label:"달콤 간식", money:-2000, time:0, mind:0, text:"맛있었지만 금방 먹어버렸습니다." },
-      { num:3, emoji:"📘", label:"필요한 공책", money:-3000, time:1, mind:2, text:"오래 사용할 수 있어 만족했고, 나중에 시간을 아낄 수 있었습니다." },
-      { num:4, emoji:"🌟", label:"할인 스티커 세트", money:-4000, time:0, mind:-1, text:"많이 샀지만 잘 사용하지 않았습니다." },
+      { num:1, emoji:"📔", label:"계획을 적는 공책", money:-3000, time:3, mind:1 },
+      { num:2, emoji:"📝", label:"필요한 연습장 2권", money:-2000, time:2, mind:2 },
+      { num:3, emoji:"⭐", label:"캐릭터 스티커", money:-3000, time:0, mind:3 },
+      { num:4, emoji:"🎁", label:"랜덤 뽑기 장난감", money:-1000, time:0, mind:1 },
     ]
   },
   {
-    title: "상황 카드 2 · 급식 데이",
-    situation: "오늘 급식에 좋아하는 반찬이 나왔습니다. 어떻게 할까요?",
+    title: "상황 카드 2 · 주말 나들이",
+    situation: "토요일 오후, 친구와 시간을 보내려고 합니다. 즐겁게 놀 수도 있고, 배우는 활동을 할 수도 있습니다. 무엇을 할까요?",
     choices: [
-      { num:1, emoji:"🍗", label:"좋아하는 반찬만 많이", money:0, time:0, mind:0, text:"맛있었지만 골고루 먹지 못해 조금 아쉬웠습니다." },
-      { num:2, emoji:"🥗", label:"골고루 먹기", money:0, time:1, mind:2, text:"골고루 먹어서 든든하고 오후 수업도 집중할 수 있었습니다." },
-      { num:3, emoji:"😅", label:"친구 따라 남기기", money:0, time:-1, mind:-1, text:"금방 배가 고파져서 후회했습니다." },
-      { num:4, emoji:"🍚", label:"천천히 다 먹기", money:0, time:-1, mind:1, text:"시간은 조금 걸렸지만 끝까지 먹어 뿌듯했습니다." },
+      { num:1, emoji:"📚", label:"도서관 체험 프로그램 참여", money:-1000, time:3, mind:1 },
+      { num:2, emoji:"🍦", label:"공원에서 놀고 간식 사 먹기", money:-3000, time:1, mind:3 },
+      { num:3, emoji:"🎨", label:"만들기 체험 활동 참여하기", money:-4000, time:2, mind:2 },
+      { num:4, emoji:"🎮", label:"오락실 게임하기", money:-2000, time:0, mind:3 },
     ]
   },
   {
-    title: "상황 카드 3 · 준비물",
-    situation: "내일 미술 준비물로 가위가 필요합니다. 무엇을 선택할까요?",
+    title: "상황 카드 3 · 다음 주 준비",
+    situation: "일요일 오전, 다음 주 준비를 해야 합니다. 숙제와 준비물을 생각하며 돈을 어떻게 쓸지 골라야 합니다. 무엇을 선택할까요?",
     choices: [
-      { num:1, emoji:"✂️", label:"비싼 캐릭터 가위", money:-4000, time:0, mind:-1, text:"멋있지만 너무 비싸서 남은 돈이 부족해졌습니다." },
-      { num:2, emoji:"✂️", label:"튼튼한 가위", money:-3000, time:1, mind:2, text:"오래 쓸 수 있고 잘 잘려서 만족했습니다." },
-      { num:3, emoji:"✂️", label:"보통 가위", money:-2000, time:0, mind:1, text:"필요한 기능은 충분했고 돈도 조금 아꼈습니다." },
-      { num:4, emoji:"🤝", label:"친구에게 빌리기", money:0, time:-1, mind:0, text:"돈은 아꼈지만, 필요할 때 바로 쓰지 못해 시간이 걸렸습니다." },
+      { num:1, emoji:"🖨️", label:"숙제에 필요한 자료 출력하기", money:-1000, time:3, mind:1 },
+      { num:2, emoji:"📖", label:"공부에 도움이 되는 책 사기", money:-5000, time:3, mind:2 },
+      { num:3, emoji:"🖍️", label:"새 필통 사기", money:-4000, time:1, mind:3 },
+      { num:4, emoji:"🍪", label:"간식 사 먹으며 쉬기", money:-2000, time:0, mind:2 },
     ]
   },
   {
-    title: "상황 카드 4 · 생일 선물",
-    situation: "친구 생일 선물을 준비하려고 합니다. 무엇을 고를까요?",
+    title: "상황 카드 4 · 진로 체험",
+    situation: "일요일 오후, 진로 체험 행사에 갈 수 있습니다. 하지만 다른 즐거운 선택지도 있습니다. 무엇을 선택할까요?",
     choices: [
-      { num:1, emoji:"🎁", label:"화려한 포장지", money:-2000, time:0, mind:0, text:"보기에는 예뻤지만 선물 자체는 아쉬움이 남았습니다." },
-      { num:2, emoji:"💌", label:"정성 담은 카드", money:-1000, time:-1, mind:2, text:"시간은 조금 걸렸지만 마음이 잘 전해져 뿌듯했습니다." },
-      { num:3, emoji:"🧸", label:"유행 장난감", money:-5000, time:0, mind:-1, text:"친구가 이미 가지고 있어서 아쉬웠습니다." },
-      { num:4, emoji:"🍫", label:"좋아하는 간식 세트", money:-3000, time:0, mind:1, text:"친구가 좋아하는 것을 생각하고 골라서 만족했습니다." },
+      { num:1, emoji:"🧑‍🔬", label:"어린이 직업 체험 부스 참여", money:-5000, time:3, mind:2 },
+      { num:2, emoji:"🛠️", label:"만들기 재료 사서 작품 만들기", money:-3000, time:2, mind:3 },
+      { num:3, emoji:"💎", label:"게임 아이템 사기", money:-2000, time:0, mind:3 },
+      { num:4, emoji:"📺", label:"무료 진로 영상 보기", money:0, time:1, mind:0 },
+    ]
+  },
+  {
+    title: "상황 카드 5 · 남은 용돈",
+    situation: "주말 마지막, 남은 돈을 어떻게 쓸지 고민합니다. 지금 바로 쓰거나, 다음 주를 위해 아껴 둘 수도 있습니다. 무엇을 할까요?",
+    choices: [
+      { num:1, emoji:"🎒", label:"다음 주 준비물을 미리 사기", money:-2000, time:3, mind:1 },
+      { num:2, emoji:"📕", label:"읽고 싶던 책 사기", money:-4000, time:2, mind:3 },
+      { num:3, emoji:"🎁", label:"친구에게 작은 선물 사기", money:-3000, time:1, mind:3 },
+      { num:4, emoji:"🐷", label:"돈을 쓰지 않고 남겨 두기", money:0, time:1, mind:0 },
     ]
   },
 ];
 
-const START_MONEY = 5000, START_TIME = 10, START_MIND = 0;
+// 현재 게임에서 사용할 카드 목록 (게임 시작 시 교사가 선택한 카드로 교체됨)
+let CARDS = ALL_CARDS;
+
+const DEFAULT_ACTIVE_CARDS = ALL_CARDS.map(() => true);
+
+const START_MONEY = 15000, START_TIME = 10, START_MIND = 0;
+
+/* ============================================================
+   카드 선택 설정 (settings/cards 문서, 교사가 저장)
+============================================================ */
+async function getActiveCardFlags(){
+  if(!FIREBASE_READY) return DEFAULT_ACTIVE_CARDS.slice();
+  try{
+    const snap = await fb.getDoc(fb.doc(db, "settings", "cards"));
+    if(snap.exists()){
+      const active = snap.data().active;
+      if(Array.isArray(active) && active.length === ALL_CARDS.length) return active;
+    }
+  } catch(err){
+    console.error("Firestore 조회 오류(카드 설정):", err);
+  }
+  return DEFAULT_ACTIVE_CARDS.slice();
+}
 
 /* ============================================================
    상태 관리 (이 기기에서 진행하는 학생 한 명의 상태)
 ============================================================ */
-let state = null; // { groupId, groupSize, myNum, name, money, time, mind, cardIdx, pendingChoice, finished }
+let state = null; // { groupId, name, money, time, mind, cardIdx, pendingChoice, finished }
 
-function initState(groupId, groupSize, myNum){
+function initState(groupId, name){
   return {
-    groupId, groupSize, myNum,
-    name: `${myNum}번 학생`,
+    groupId, name,
     money: START_MONEY, time: START_TIME, mind: START_MIND,
-    cardIdx: 0, pendingChoice: null, finished: false
+    cardIdx: 0, pendingChoice: null, finished: false, choices: []
   };
 }
 
@@ -304,23 +369,6 @@ function showOnly(id){
   for(const sid of ["screen-start","screen-game","screen-result","screen-teacher"]){
     document.getElementById(sid).classList.toggle("hidden", sid !== id);
   }
-}
-
-/* ============================================================
-   시작 화면: 모둠원 수에 맞춰 "내 번호" 선택지 갱신
-============================================================ */
-function updateMyNumOptions(){
-  const groupSize = parseInt(document.getElementById("select-group-size").value, 10);
-  const sel = document.getElementById("select-my-num");
-  const prev = sel.value;
-  sel.innerHTML = "";
-  for(let i=1;i<=groupSize;i++){
-    const opt = document.createElement("option");
-    opt.value = String(i);
-    opt.textContent = `${i}번`;
-    sel.appendChild(opt);
-  }
-  if(prev && Number(prev) <= groupSize) sel.value = prev;
 }
 
 /* ============================================================
@@ -403,6 +451,8 @@ function selectChoice(idx){
 function goNext(){
   if(!state.pendingChoice) return;
   const c = state.pendingChoice;
+  const card = CARDS[state.cardIdx];
+  state.choices.push({ cardTitle: card.title, emoji: c.emoji, label: c.label });
   state.money += c.money;
   state.time += c.time;
   state.mind += c.mind;
@@ -439,35 +489,28 @@ function computeCharacters(finishedStudents){
     if(balanced) candidates.push({ title:"중심잡기 달인", desc:"돈과 시간, 마음 사이에서 균형 있게 선택한 학생." });
     if(candidates.length === 0) candidates.push({ title:"경험치 모험가", desc:"선택 후 조금의 후회가 남았지만, 이를 통해 배움을 얻은 학생." });
 
-    result[s.studentNum] = candidates[0];
+    result[s.name] = candidates[0];
   });
 
   return result;
 }
 
 /* ============================================================
-   Firebase 동기화 (모둠 메타데이터 + 내 학생 문서)
-   groups/{groupId}                      : { groupId, groupSize, updatedAt }
-   groups/{groupId}/students/{내번호}    : { studentNum, name, money, time, mind, cardIdx, finished, updatedAt }
+   Firebase 동기화 (내 학생 문서만 작성)
+   groups/{groupId}/students/{이름} : { name, money, time, mind, cardIdx, finished, updatedAt }
 ============================================================ */
 function syncToFirebase(){
   if(!FIREBASE_READY || !state) return;
 
-  const groupRef = fb.doc(db, "groups", String(state.groupId));
-  fb.setDoc(groupRef, {
-    groupId: state.groupId,
-    groupSize: state.groupSize,
-    updatedAt: fb.serverTimestamp()
-  }, { merge: true }).catch(err => console.error("Firestore 저장 오류(모둠):", err));
-
-  const studentRef = fb.doc(db, "groups", String(state.groupId), "students", String(state.myNum));
+  const studentRef = fb.doc(db, "groups", String(state.groupId), "students", state.name);
   fb.setDoc(studentRef, {
-    studentNum: state.myNum,
     name: state.name,
     money: state.money,
     time: state.time,
     mind: state.mind,
     cardIdx: state.cardIdx,
+    cardCount: CARDS.length,
+    choices: state.choices,
     finished: state.finished,
     updatedAt: fb.serverTimestamp()
   }, { merge: true }).catch(err => console.error("Firestore 저장 오류(학생):", err));
@@ -488,10 +531,10 @@ function showResult(){
     document.getElementById("notice-result").textContent =
       "⚠ Firebase 설정이 비어 있어 모둠 친구들의 결과는 표시할 수 없습니다. 내 결과만 보입니다.";
     const map = {};
-    map[state.myNum] = {
-      studentNum: state.myNum, name: state.name,
+    map[state.name] = {
+      name: state.name,
       money: state.money, time: state.time, mind: state.mind,
-      cardIdx: state.cardIdx, finished: true
+      cardIdx: state.cardIdx, cardCount: CARDS.length, choices: state.choices, finished: true
     };
     renderResultSummary(map);
     return;
@@ -500,9 +543,51 @@ function showResult(){
   document.getElementById("notice-result").classList.add("hidden");
   resultUnsub = fb.onSnapshot(fb.collection(db, "groups", String(state.groupId), "students"), snapshot => {
     const map = {};
-    snapshot.docs.forEach(d => { map[Number(d.id)] = d.data(); });
+    snapshot.docs.forEach(d => { map[d.id] = d.data(); });
     renderResultSummary(map);
   }, err => console.error("Firestore 구독 오류(결과):", err));
+}
+
+function renderChoiceList(choices){
+  if(!choices || choices.length === 0) return "";
+  const items = choices.map(c => `<li>${c.emoji} ${c.cardTitle} → ${c.label}</li>`).join("");
+  return `<div class="effect-row" style="text-align:left;"><strong>📋 선택 기록</strong><ul style="margin:6px 0 0 0; padding-left:20px;">${items}</ul></div>`;
+}
+
+function renderStudentCard(s, opts = {}){
+  const isMe = opts.meName && s.name === opts.meName;
+  const div = document.createElement("div");
+  div.className = "col card" + (isMe ? " me-card" : "");
+
+  const deleteBtn = opts.showDelete
+    ? `<button class="btn btn-gray btn-delete-student" data-name="${s.name}" style="width:auto; margin-top:10px; padding:8px 14px; font-size:13px;">🗑 결과 삭제</button>`
+    : "";
+
+  if(!s.finished){
+    div.innerHTML = `
+      <h3>${s.name}${isMe ? " (나)" : ""}</h3>
+      <p>진행 중 · 카드 ${s.cardIdx+1}/${s.cardCount || CARDS.length}</p>
+      ${renderChoiceList(s.choices)}
+      ${deleteBtn}
+    `;
+  } else {
+    const mindDiff = s.mind - START_MIND;
+    const character = opts.characters[s.name];
+    div.innerHTML = `
+      <h3>${s.name}${isMe ? " (나)" : ""}</h3>
+      <div class="stats">
+        <span class="stat-pill">💰 ${s.money.toLocaleString()}원</span>
+        <span class="stat-pill">⏰ ${s.time}</span>
+        <span class="stat-pill">😊 ${mindDiff >= 0 ? "+" : ""}${mindDiff}</span>
+      </div>
+      <div class="effect-row">
+        <strong>🏅 ${character.title}</strong><br>${character.desc}
+      </div>
+      ${renderChoiceList(s.choices)}
+      ${deleteBtn}
+    `;
+  }
+  return div;
 }
 
 function renderResultSummary(map){
@@ -512,140 +597,158 @@ function renderResultSummary(map){
   const finishedList = Object.values(map).filter(s => s.finished);
   const characters = computeCharacters(finishedList);
 
-  for(let i=1;i<=state.groupSize;i++){
-    const s = map[i];
-    const div = document.createElement("div");
-    div.className = "col card" + (i === state.myNum ? " me-card" : "");
+  const students = Object.values(map).sort((a, b) => {
+    if(a.name === state.name) return -1;
+    if(b.name === state.name) return 1;
+    return a.name.localeCompare(b.name, "ko");
+  });
 
-    if(!s){
-      div.innerHTML = `<h3>${i}번 학생</h3><p>아직 시작하지 않았어요.</p>`;
-    } else if(!s.finished){
-      div.innerHTML = `
-        <h3>${s.name}${i === state.myNum ? " (나)" : ""}</h3>
-        <p>진행 중 · 카드 ${s.cardIdx+1}/${CARDS.length}</p>
-      `;
-    } else {
-      const mindDiff = s.mind - START_MIND;
-      const character = characters[i];
-      div.innerHTML = `
-        <h3>${s.name}${i === state.myNum ? " (나)" : ""}</h3>
-        <div class="stats">
-          <span class="stat-pill">💰 ${s.money.toLocaleString()}원</span>
-          <span class="stat-pill">⏰ ${s.time}</span>
-          <span class="stat-pill">😊 ${mindDiff >= 0 ? "+" : ""}${mindDiff}</span>
-        </div>
-        <div class="effect-row">
-          <strong>🏅 ${character.title}</strong><br>${character.desc}
-        </div>
-      `;
-    }
-    el.appendChild(div);
-  }
+  students.forEach(s => {
+    el.appendChild(renderStudentCard(s, { meName: state.name, characters }));
+  });
 }
 
 /* ============================================================
    교사 대시보드
-   - 모둠 목록(groups 컬렉션)에서 모둠을 선택하면
-     groups/{groupId}/students 서브컬렉션을 구독해 상세 표시
+   - 모둠 1~5번 버튼 중 선택하면 groups/{groupId}/students 구독해 상세 표시
 ============================================================ */
-let teacherGroupsUnsub = null;
 let teacherDetailUnsub = null;
+let currentTeacherGroupId = null;
 
 function startTeacherDashboard(){
   showOnly("screen-teacher");
   document.getElementById("teacher-group-detail").classList.add("hidden");
   document.getElementById("teacher-group-list").classList.remove("hidden");
+  document.getElementById("card-save-msg").textContent = "";
 
-  if(!FIREBASE_READY) return;
+  const container = document.getElementById("teacher-group-buttons");
+  container.innerHTML = "";
+  for(let i=1;i<=5;i++){
+    const btn = document.createElement("button");
+    btn.className = "btn btn-outline group-btn";
+    btn.textContent = `모둠 ${i}`;
+    btn.addEventListener("click", () => showTeacherGroupDetail(i));
+    container.appendChild(btn);
+  }
 
-  if(teacherGroupsUnsub) teacherGroupsUnsub();
-  teacherGroupsUnsub = fb.onSnapshot(fb.collection(db, "groups"), snapshot => {
-    const container = document.getElementById("teacher-group-buttons");
-    container.innerHTML = "";
-    const docs = snapshot.docs.sort((a,b) => Number(a.id) - Number(b.id));
-    if(docs.length === 0){
-      container.innerHTML = "<p>아직 시작된 모둠이 없습니다.</p>";
-      return;
-    }
-    docs.forEach(d => {
-      const data = d.data();
-      const btn = document.createElement("button");
-      btn.className = "btn btn-outline group-btn";
-      btn.textContent = `모둠 ${data.groupId} (${data.groupSize}명)`;
-      btn.addEventListener("click", () => showTeacherGroupDetail(data.groupId, data.groupSize));
-      container.appendChild(btn);
-    });
-  }, err => console.error("Firestore 구독 오류(모둠 목록):", err));
+  getActiveCardFlags().then(renderCardCheckboxes);
 }
 
-function showTeacherGroupDetail(groupId, groupSize){
+function renderCardCheckboxes(activeFlags){
+  const container = document.getElementById("card-checkboxes");
+  container.innerHTML = "";
+  ALL_CARDS.forEach((card, i) => {
+    const label = document.createElement("label");
+    label.style.fontWeight = "normal";
+    label.innerHTML = `<input type="checkbox" data-idx="${i}" ${activeFlags[i] ? "checked" : ""}> ${card.title}`;
+    container.appendChild(label);
+  });
+}
+
+function showTeacherGroupDetail(groupId){
   document.getElementById("teacher-group-list").classList.add("hidden");
   document.getElementById("teacher-group-detail").classList.remove("hidden");
   document.getElementById("teacher-detail-title").textContent = `모둠 ${groupId} 결과`;
+  currentTeacherGroupId = groupId;
 
   if(teacherDetailUnsub){ teacherDetailUnsub(); teacherDetailUnsub = null; }
+
+  if(!FIREBASE_READY){
+    renderTeacherDetail({});
+    return;
+  }
+
   teacherDetailUnsub = fb.onSnapshot(fb.collection(db, "groups", String(groupId), "students"), snapshot => {
     const map = {};
-    snapshot.docs.forEach(d => { map[Number(d.id)] = d.data(); });
-    renderTeacherDetail(map, groupSize);
+    snapshot.docs.forEach(d => { map[d.id] = d.data(); });
+    renderTeacherDetail(map);
   }, err => console.error("Firestore 구독 오류(모둠 상세):", err));
 }
 
-function renderTeacherDetail(map, groupSize){
+function renderTeacherDetail(map){
   const finishedList = Object.values(map).filter(s => s.finished);
   const characters = computeCharacters(finishedList);
 
-  let rows = "";
-  for(let i=1;i<=groupSize;i++){
-    const s = map[i];
-    if(!s){
-      rows += `<tr><td>${i}번 학생</td><td colspan="4">아직 시작하지 않음</td></tr>`;
-    } else if(!s.finished){
-      rows += `<tr><td>${s.name}</td><td colspan="4">진행 중 · 카드 ${s.cardIdx+1}/${CARDS.length}</td></tr>`;
-    } else {
-      const mindDiff = s.mind - START_MIND;
-      const character = characters[i];
-      rows += `<tr>
-        <td>${s.name}</td>
-        <td>${s.money.toLocaleString()}원</td>
-        <td>${s.time}</td>
-        <td>${mindDiff >= 0 ? "+" : ""}${mindDiff}</td>
-        <td>${character.title}</td>
-      </tr>`;
-    }
+  const students = Object.values(map).sort((a, b) => a.name.localeCompare(b.name, "ko"));
+
+  const el = document.getElementById("teacher-detail-cards");
+  el.innerHTML = "";
+
+  if(students.length === 0){
+    el.innerHTML = `<p>아직 시작한 학생이 없습니다.</p>`;
+  } else {
+    students.forEach(s => {
+      el.appendChild(renderStudentCard(s, { characters, showDelete: true }));
+    });
   }
 
-  document.getElementById("teacher-detail-table").innerHTML = `
-    <table>
-      <tr><th>학생</th><th>남은 돈</th><th>남은 시간</th><th>마음 변화</th><th>캐릭터</th></tr>
-      ${rows}
-    </table>
-  `;
+  document.querySelectorAll(".btn-delete-student").forEach(btn => {
+    btn.addEventListener("click", () => deleteStudent(btn.dataset.name));
+  });
+}
+
+async function deleteStudent(name){
+  if(!FIREBASE_READY || !currentTeacherGroupId) return;
+  if(!confirm(`${name} 학생의 결과를 삭제할까요?`)) return;
+  try{
+    await fb.deleteDoc(fb.doc(db, "groups", String(currentTeacherGroupId), "students", name));
+  } catch(err){
+    console.error("Firestore 삭제 오류(학생):", err);
+  }
 }
 
 /* ============================================================
    이벤트 연결
 ============================================================ */
-document.getElementById("select-group-size").addEventListener("change", updateMyNumOptions);
-updateMyNumOptions();
+document.getElementById("btn-start").addEventListener("click", async () => {
+  const groupId = document.getElementById("select-group-id").value;
+  const name = document.getElementById("input-name").value.trim().replace(/\//g, "_");
+  if(!name){
+    document.getElementById("start-error").textContent = "이름을 입력해주세요.";
+    return;
+  }
+  document.getElementById("start-error").textContent = "";
 
-document.getElementById("btn-start").addEventListener("click", () => {
-  const groupId = document.getElementById("input-group-id").value || "1";
-  const groupSize = parseInt(document.getElementById("select-group-size").value, 10);
-  const myNum = parseInt(document.getElementById("select-my-num").value, 10);
-  state = initState(groupId, groupSize, myNum);
+  const activeFlags = await getActiveCardFlags();
+  CARDS = ALL_CARDS.filter((_, i) => activeFlags[i]);
+  if(CARDS.length === 0) CARDS = ALL_CARDS;
+
+  state = initState(groupId, name);
   syncToFirebase();
   renderGame();
   showOnly("screen-game");
 });
 
+document.getElementById("btn-save-cards").addEventListener("click", async () => {
+  const checkboxes = document.querySelectorAll("#card-checkboxes input[type=checkbox]");
+  const active = Array.from(checkboxes).map(cb => cb.checked);
+
+  if(!active.includes(true)){
+    document.getElementById("card-save-msg").textContent = "최소 1개의 카드는 선택해야 합니다.";
+    return;
+  }
+  if(!FIREBASE_READY){
+    document.getElementById("card-save-msg").textContent = "⚠ Firebase 설정이 없어 저장할 수 없습니다.";
+    return;
+  }
+
+  try{
+    await fb.setDoc(fb.doc(db, "settings", "cards"), { active, updatedAt: fb.serverTimestamp() });
+    document.getElementById("card-save-msg").textContent = "저장되었습니다. 학생들은 다음 시작부터 적용됩니다.";
+  } catch(err){
+    console.error("Firestore 저장 오류(카드 설정):", err);
+    document.getElementById("card-save-msg").textContent = "저장 중 오류가 발생했습니다.";
+  }
+});
+
 document.getElementById("btn-next").addEventListener("click", goNext);
 
 document.getElementById("btn-restart").addEventListener("click", () => {
-  if(teacherGroupsUnsub){ teacherGroupsUnsub(); teacherGroupsUnsub = null; }
   if(teacherDetailUnsub){ teacherDetailUnsub(); teacherDetailUnsub = null; }
   if(resultUnsub){ resultUnsub(); resultUnsub = null; }
   state = null;
+  document.getElementById("input-name").value = "";
+  document.getElementById("start-error").textContent = "";
   showOnly("screen-start");
 });
 
@@ -679,11 +782,5 @@ document.getElementById("btn-back-groups").addEventListener("click", () => {
   document.getElementById("teacher-group-list").classList.remove("hidden");
 });
 </script>
-</body>
-</html>
-
-showOnly("screen-start");
-</script>
-
 </body>
 </html>
