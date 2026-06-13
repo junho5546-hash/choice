@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>선택의 길 보드게임</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Pretendard', 'Noto Sans KR', Arial, sans-serif;
+      background: linear-gradient(135deg, #f7fbff, #fff5d8);
+      color: #222;
+    }
+    .app { max-width: 1220px; margin: 0 auto; padding: 20px; }
+    .header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
+    h1 { margin: 0; font-size: 34px; letter-spacing: -1px; }
+    .subtitle { font-size: 16px; color: #555; margin-top: 6px; font-weight: 700; }
+    .panel {
+      background: rgba(255,255,255,.95);
+      border: 4px solid #222;
+      border-radius: 26px;
+      box-shadow: 0 8px 0 rgba(0,0,0,.18);
+      padding: 22px;
+    }
+    .setup { margin-bottom: 18px; }
+    .setup-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: end; }
+    label { font-weight: 900; font-size: 18px; display: block; margin-bottom: 8px; }
+    select, input {
+      width: 100%; padding: 14px 16px; border: 3px solid #222; border-radius: 16px;
+      font-size: 18px; font-weight: 800; background: #fff;
+    }
+    .player-inputs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 14px; }
+    button {
+      border: 0; background: #1f6fd1; color: white; border-radius: 16px;
+      padding: 14px 18px; font-size: 18px; font-weight: 900; cursor: pointer;
+      box-shadow: 0 5px 0 rgba(0,0,0,.2);
+    }
+    button.secondary { background: #5c6470; }
+    button.green { background: #2eaa43; }
+    button.orange { background: #f28b18; }
+    button:disabled { background: #bbb; cursor: not-allowed; }
+    .top-row { display: grid; grid-template-columns: 1.05fr .95fr; gap: 18px; }
+    .round-badge { display: inline-block; background: #1f6fd1; color: white; font-weight: 900; font-size: 18px; padding: 10px 18px; border-radius: 999px; margin-bottom: 12px; }
+    .turn-banner { background: #fff0b8; border: 3px solid #e2b63a; border-radius: 18px; padding: 12px 16px; font-size: 24px; font-weight: 900; margin: 12px 0; text-align: center; }
+    .scoreboard { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin: 12px 0 16px; }
+    .score { background: white; border: 3px solid #222; border-radius: 18px; padding: 10px 16px; font-size: 22px; font-weight: 900; min-width: 120px; text-align: center; box-shadow: 0 5px 0 rgba(0,0,0,.15); }
+    .situation { font-size: 31px; font-weight: 900; line-height: 1.25; text-align: center; margin: 12px 0 14px; }
+    .hint { text-align: center; font-size: 17px; color: #444; margin-bottom: 16px; font-weight: 800; }
+    .choices { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .choice { border: 3px solid #ddd; background: #fff; border-radius: 22px; padding: 16px; cursor: pointer; min-height: 205px; display: flex; flex-direction: column; justify-content: space-between; transition: transform .12s ease, border-color .12s ease, box-shadow .12s ease; }
+    .choice:hover { transform: translateY(-3px); border-color: #1f6fd1; box-shadow: 0 7px 0 rgba(31,111,209,.22); }
+    .choice.selected { border-color: #2eaa43; background: #efffed; }
+    .choice-top { display: flex; align-items: center; gap: 10px; font-size: 23px; font-weight: 900; }
+    .num { width: 42px; height: 42px; border-radius: 50%; background: #f5c343; display: inline-flex; align-items: center; justify-content: center; font-weight: 900; color: white; text-shadow: 0 1px 0 rgba(0,0,0,.25); }
+    .choice-emoji { font-size: 54px; text-align: center; margin: 10px 0; }
+    .preview { display: grid; grid-template-columns: 1fr; gap: 6px; font-size: 18px; font-weight: 900; }
+    .preview div { background: #fff8df; border-radius: 12px; padding: 8px 10px; border: 2px solid #eedb9b; }
+    .result-card { min-height: 100%; display: flex; flex-direction: column; gap: 12px; }
+    .result-title { font-size: 28px; font-weight: 900; color: #0d4b9b; margin: 0; }
+    .result-main { border: 3px solid #a5d6a7; background: #f3fff1; border-radius: 22px; padding: 18px; min-height: 235px; }
+    .result-main .big { font-size: 25px; font-weight: 900; margin-bottom: 8px; }
+    .result-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0; }
+    .result-stat { background: white; border: 2px solid #ddd; border-radius: 16px; padding: 10px; text-align: center; font-size: 20px; font-weight: 900; }
+    .sentence { background: #fff9d7; border-radius: 14px; border: 2px solid #ecd47d; padding: 12px; font-weight: 850; font-size: 18px; line-height: 1.45; }
+    .buttons { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+    .history, .final { margin-top: 18px; }
+    table { width: 100%; border-collapse: collapse; background: white; border-radius: 18px; overflow: hidden; border: 3px solid #222; }
+    th, td { border: 1px solid #ccc; padding: 10px; text-align: center; font-size: 15px; }
+    th { background: #e9f2ff; font-weight: 900; }
+    .final { display: none; }
+    .player-summary { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 14px; }
+    .summary-card { background: #fff; border: 3px solid #222; border-radius: 20px; padding: 16px; box-shadow: 0 5px 0 rgba(0,0,0,.12); }
+    .summary-card h3 { margin: 0 0 10px; font-size: 24px; }
+    .style { background: #fff6cc; border: 2px solid #e2b63a; border-radius: 14px; padding: 10px; font-weight: 900; margin-top: 10px; }
+    .question-box { margin-top: 16px; background: #fff; border: 3px dashed #1f6fd1; border-radius: 20px; padding: 16px; font-size: 20px; font-weight: 850; line-height: 1.7; }
+    @media (max-width: 900px) { .top-row, .setup-grid, .player-summary { grid-template-columns: 1fr; } .choices, .player-inputs { grid-template-columns: 1fr; } h1 { font-size: 28px; } .situation { font-size: 25px; } }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div>
+        <h1>🛣️ 선택의 길 보드게임</h1>
+        <div class="subtitle">2~4명이 돌아가며 선택하는 카드형 보드게임</div>
+      </div>
+      <button class="secondary" id="resetAllBtn">처음부터</button>
+    </div>
+
+    <section class="panel setup" id="setupPanel">
+      <div class="setup-grid">
+        <div>
+          <label for="playerCount">모둠원 수</label>
+          <select id="playerCount">
+            <option value="2">2명</option>
+            <option value="3" selected>3명</option>
+            <option value="4">4명</option>
+          </select>
+        </div>
+        <button class="green" id="startBtn">게임 시작</button>
+      </div>
+      <div class="player-inputs" id="playerInputs"></div>
+    </section>
+
+    <div id="gameArea" style="display:none">
+      <div class="top-row">
+        <section class="panel">
+          <span class="round-badge" id="roundBadge">상황 카드 1</span>
+          <div class="turn-banner" id="turnBanner"></div>
+          <div class="scoreboard" id="currentScore"></div>
+          <div class="situation" id="situationText"></div>
+          <div class="hint">💡 가격과 힌트를 보고 선택하세요. 마음·시간 결과는 선택 후 확인합니다.</div>
+          <div class="choices" id="choices"></div>
+        </section>
+
+        <section class="panel result-card">
+          <h2 class="result-title">선택 후 결과</h2>
+          <div class="result-main" id="resultMain">아직 선택하지 않았어요.<br />선택지를 누르면 결과가 나타납니다.</div>
+          <div class="buttons">
+            <button id="nextBtn" disabled>다음 사람</button>
+            <button class="orange" id="finalBtn" style="display:none">모둠 결과 보기</button>
+          </div>
+        </section>
+      </div>
+
+      <section class="panel history">
+        <h2>📋 모둠 선택 기록</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>모둠원</th><th>상황</th><th>선택</th><th>남은 돈</th><th>시간</th><th>마음</th><th>결과 한 줄</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+      </section>
+
+      <section class="panel final" id="finalBox">
+        <h2>🏆 모둠원 결과 한눈에 보기</h2>
+        <div class="player-summary" id="playerSummary"></div>
+        <div class="question-box">
+          💬 활동 3으로 이어지는 탐구 질문<br />
+          1. 돈을 가장 많이 아낀 선택이 항상 가장 좋은 선택일까요?<br />
+          2. 마음이 가장 높았던 친구는 어떤 선택을 많이 했나요?<br />
+          3. 돈·시간·마음을 함께 생각하면 왜 더 좋은 선택을 할 수 있을까요?<br />
+          4. 우리 모둠이 찾은 합리적 선택의 공통점은 무엇인가요?
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const rounds = [
+      {
+        title: '문구점',
+        situation: '용돈 5,000원이 있습니다. 문구점에서 무엇을 살까요?',
+        choices: [
+          { name: '반짝 캐릭터 펜', emoji: '🖊️', preview: ['💰 -3,000원', '⏰ 변화 없음', '😊 ?'], delta: { money: -3000, time: 0, heart: -1 }, text: '예쁘지만 금방 고장이 나서 아쉬웠습니다.' },
+          { name: '달콤 간식', emoji: '🍪', preview: ['💰 -2,000원', '⏰ 변화 없음', '😊 ?'], delta: { money: -2000, time: 0, heart: 0 }, text: '맛있었지만 금방 먹어버렸습니다.' },
+          { name: '필요한 공책', emoji: '📘', preview: ['💰 -3,000원', '⏰ +?', '😊 +?'], delta: { money: -3000, time: 1, heart: 2 }, text: '오래 사용할 수 있어 만족했고, 나중에 시간을 아낄 수 있었습니다.' },
+          { name: '할인 스티커 세트', emoji: '🌟', preview: ['💰 -4,000원', '⏰ 변화 없음', '😊 ?'], delta: { money: -4000, time: 0, heart: -1 }, text: '많이 샀지만 잘 사용하지 않았습니다.' }
+        ]
+      },
+      {
+        title: '급식 데이',
+        situation: '오늘 급식에 좋아하는 반찬이 나왔습니다. 어떻게 할까요?',
+        choices: [
+          { name: '좋아하는 반찬만 많이', emoji: '🍗', preview: ['💰 변화 없음', '⏰ 변화 없음', '😊 ?'], delta: { money: 0, time: 0, heart: 0 }, text: '맛있었지만 골고루 먹지 못해 조금 아쉬웠습니다.' },
+          { name: '골고루 먹기', emoji: '🥗', preview: ['💰 변화 없음', '⏰ +?', '😊 +?'], delta: { money: 0, time: 1, heart: 2 }, text: '골고루 먹어서 든든하고 오후 수업도 집중할 수 있었습니다.' },
+          { name: '친구 따라 남기기', emoji: '😅', preview: ['💰 변화 없음', '⏰ -?', '😊 ?'], delta: { money: 0, time: -1, heart: -1 }, text: '금방 배가 고파져서 후회했습니다.' },
+          { name: '천천히 다 먹기', emoji: '🍚', preview: ['💰 변화 없음', '⏰ -?', '😊 +?'], delta: { money: 0, time: -1, heart: 1 }, text: '시간은 조금 걸렸지만 끝까지 먹어 뿌듯했습니다.' }
+        ]
+      },
+      {
+        title: '준비물',
+        situation: '내일 미술 준비물로 가위가 필요합니다. 무엇을 선택할까요?',
+        choices: [
+          { name: '비싼 캐릭터 가위', emoji: '✂️', preview: ['💰 -4,000원', '⏰ 변화 없음', '😊 ?'], delta: { money: -4000, time: 0, heart: -1 }, text: '멋있지만 너무 비싸서 남은 돈이 부족해졌습니다.' },
+          { name: '튼튼한 가위', emoji: '✂️', preview: ['💰 -3,000원', '⏰ +?', '😊 +?'], delta: { money: -3000, time: 1, heart: 2 }, text: '오래 쓸 수 있고 잘 잘려서 만족했습니다.' },
+          { name: '보통 가위', emoji: '✂️', preview: ['💰 -2,000원', '⏰ 변화 없음', '😊 +?'], delta: { money: -2000, time: 0, heart: 1 }, text: '필요한 기능은 충분했고 돈도 조금 아꼈습니다.' },
+          { name: '친구에게 빌리기', emoji: '🤝', preview: ['💰 0원', '⏰ -?', '😊 ?'], delta: { money: 0, time: -1, heart: 0 }, text: '돈은 아꼈지만, 필요할 때 바로 쓰지 못해 시간이 걸렸습니다.' }
+        ]
+      },
+      {
+        title: '생일 선물',
+        situation: '친구 생일 선물을 준비하려고 합니다. 무엇을 고를까요?',
+        choices: [
+          { name: '화려한 포장지', emoji: '🎁', preview: ['💰 -2,000원', '⏰ 변화 없음', '😊 ?'], delta: { money: -2000, time: 0, heart: 0 }, text: '보기에는 예뻤지만 선물 자체는 아쉬움이 남았습니다.' },
+          { name: '정성 담은 카드', emoji: '💌', preview: ['💰 -1,000원', '⏰ -?', '😊 +?'], delta: { money: -1000, time: -1, heart: 2 }, text: '시간은 조금 걸렸지만 마음이 잘 전해져 뿌듯했습니다.' },
+          { name: '유행 장난감', emoji: '🧸', preview: ['💰 -5,000원', '⏰ 변화 없음', '😊 ?'], delta: { money: -5000, time: 0, heart: -1 }, text: '친구가 이미 가지고 있어서 아쉬웠습니다.' },
+          { name: '좋아하는 간식 세트', emoji: '🍫', preview: ['💰 -3,000원', '⏰ 변화 없음', '😊 +?'], delta: { money: -3000, time: 0, heart: 1 }, text: '친구가 좋아하는 것을 생각하고 골라서 만족했습니다.' }
+        ]
+      }
+    ];
+
+    let players = [];
+    let turnIndex = 0;
+    let selected = false;
+
+    const playerCount = document.getElementById('playerCount');
+    const playerInputs = document.getElementById('playerInputs');
+    const startBtn = document.getElementById('startBtn');
+    const setupPanel = document.getElementById('setupPanel');
+    const gameArea = document.getElementById('gameArea');
+    const roundBadge = document.getElementById('roundBadge');
+    const turnBanner = document.getElementById('turnBanner');
+    const currentScore = document.getElementById('currentScore');
+    const situationText = document.getElementById('situationText');
+    const choicesEl = document.getElementById('choices');
+    const resultMain = document.getElementById('resultMain');
+    const nextBtn = document.getElementById('nextBtn');
+    const finalBtn = document.getElementById('finalBtn');
+    const historyBody = document.getElementById('historyBody');
+    const finalBox = document.getElementById('finalBox');
+    const playerSummary = document.getElementById('playerSummary');
+    const resetAllBtn = document.getElementById('resetAllBtn');
+
+    function fmtMoney(n) { return n.toLocaleString('ko-KR') + '원'; }
+    function makeInputs() {
+      const count = Number(playerCount.value);
+      playerInputs.innerHTML = '';
+      for (let i = 0; i < count; i++) {
+        const input = document.createElement('input');
+        input.value = `${i + 1}번 학생`;
+        input.placeholder = `${i + 1}번 학생 이름`;
+        playerInputs.appendChild(input);
+      }
+    }
+    playerCount.addEventListener('change', makeInputs);
+    makeInputs();
+
+    function startGame() {
+      players = [...playerInputs.querySelectorAll('input')].map((input, i) => ({
+        name: input.value.trim() || `${i + 1}번 학생`,
+        money: 5000,
+        time: 10,
+        heart: 0,
+        round: 0,
+        history: []
+      }));
+      turnIndex = 0;
+      setupPanel.style.display = 'none';
+      gameArea.style.display = 'block';
+      finalBox.style.display = 'none';
+      historyBody.innerHTML = '';
+      finalBtn.style.display = 'none';
+      nextBtn.style.display = 'inline-block';
+      renderTurn();
+    }
+
+    function currentPlayer() { return players[turnIndex]; }
+
+    function renderTurn() {
+      selected = false;
+      nextBtn.disabled = true;
+      const p = currentPlayer();
+      const round = rounds[p.round];
+      roundBadge.textContent = `상황 카드 ${p.round + 1} · ${round.title}`;
+      turnBanner.textContent = `이번 차례: ${p.name}`;
+      currentScore.innerHTML = `
+        <div class="score">💰 ${fmtMoney(p.money)}</div>
+        <div class="score">⏰ ${p.time}</div>
+        <div class="score">😊 ${p.heart}</div>
+      `;
+      situationText.textContent = round.situation;
+      resultMain.innerHTML = '아직 선택하지 않았어요.<br />선택지를 누르면 결과가 나타납니다.';
+      choicesEl.innerHTML = '';
+      round.choices.forEach((choice, idx) => {
+        const card = document.createElement('div');
+        card.className = 'choice';
+        card.innerHTML = `
+          <div class="choice-top"><span class="num">${idx + 1}</span><span>${choice.name}</span></div>
+          <div class="choice-emoji">${choice.emoji}</div>
+          <div class="preview">${choice.preview.map(x => `<div>${x}</div>`).join('')}</div>
+        `;
+        card.addEventListener('click', () => choose(idx, card));
+        choicesEl.appendChild(card);
+      });
+    }
+
+    function choose(idx, cardEl) {
+      if (selected) return;
+      selected = true;
+      const p = currentPlayer();
+      const round = rounds[p.round];
+      const choice = round.choices[idx];
+      p.money += choice.delta.money;
+      p.time += choice.delta.time;
+      p.heart += choice.delta.heart;
+      document.querySelectorAll('.choice').forEach(c => c.classList.remove('selected'));
+      cardEl.classList.add('selected');
+      const record = { player: p.name, situation: round.title, choice: choice.name, money: p.money, time: p.time, heart: p.heart, text: choice.text };
+      p.history.push(record);
+      resultMain.innerHTML = `
+        <div class="big">${p.name}: ${idx + 1}번 ${choice.name}을 선택했어요!</div>
+        <div class="result-stats">
+          <div class="result-stat">💰 ${fmtMoney(p.money)}</div>
+          <div class="result-stat">⏰ ${p.time}</div>
+          <div class="result-stat">😊 ${p.heart >= 0 ? '+' : ''}${p.heart}</div>
+        </div>
+        <div class="sentence">${choice.text}</div>
+      `;
+      updateHistory(record);
+      nextBtn.disabled = false;
+    }
+
+    function updateHistory(record) {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${record.player}</td><td>${record.situation}</td><td>${record.choice}</td><td>${fmtMoney(record.money)}</td><td>${record.time}</td><td>${record.heart >= 0 ? '+' : ''}${record.heart}</td><td>${record.text}</td>`;
+      historyBody.appendChild(tr);
+    }
+
+    function moveNext() {
+      const p = currentPlayer();
+      p.round += 1;
+      let safety = 0;
+      do {
+        turnIndex = (turnIndex + 1) % players.length;
+        safety++;
+      } while (currentPlayer().round >= rounds.length && safety <= players.length);
+
+      if (players.every(pl => pl.round >= rounds.length)) {
+        nextBtn.style.display = 'none';
+        finalBtn.style.display = 'inline-block';
+        resultMain.innerHTML = '<div class="big">모든 모둠원이 선택을 마쳤어요!</div><div class="sentence">모둠 결과를 한눈에 비교해 봅시다.</div>';
+      } else {
+        renderTurn();
+      }
+    }
+
+    function styleFor(p) {
+      const descriptions = [];
+      const maxMoney = Math.max(...players.map(x => x.money));
+      const maxHeart = Math.max(...players.map(x => x.heart));
+      const maxTime = Math.max(...players.map(x => x.time));
+      const balanced = p.money >= 0 && p.heart >= 2 && p.time >= 9;
+
+      if (p.money === maxMoney) descriptions.push({ icon: '💰', title: '보물창고 지기', desc: '돈을 가장 소중히 아끼고 저축한 학생.' });
+      if (p.heart === maxHeart) descriptions.push({ icon: '😊', title: '행복 수집가', desc: '돈보다 내 마음의 즐거움과 만족을 우선한 학생.' });
+      if (p.time === maxTime) descriptions.push({ icon: '⏰', title: '번개 해결사', desc: '미래의 시간과 편리함을 미리 준비한 학생.' });
+      if (balanced) descriptions.push({ icon: '⚖️', title: '중심잡기 달인', desc: '돈과 시간, 마음 사이에서 균형 있게 선택한 학생.' });
+      if (descriptions.length === 0) descriptions.push({ icon: '🤔', title: '경험치 모험가', desc: '선택 후 조금의 후회가 남았지만, 이를 통해 배움을 얻은 학생.' });
+      return descriptions[0];
+    }
+
+    function showFinal() {
+      finalBox.style.display = 'block';
+      playerSummary.innerHTML = players.map(p => {
+        const s = styleFor(p);
+        return `
+          <div class="summary-card">
+            <h3>${p.name}</h3>
+            <div class="result-stats">
+              <div class="result-stat">💰 ${fmtMoney(p.money)}</div>
+              <div class="result-stat">⏰ ${p.time}</div>
+              <div class="result-stat">😊 ${p.heart >= 0 ? '+' : ''}${p.heart}</div>
+            </div>
+            <div class="style">${s.icon} <strong>${s.title}</strong><br>${s.desc}</div>
+          </div>
+        `;
+      }).join('');
+      window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+    }
+
+    function resetAll() { location.reload(); }
+
+    startBtn.addEventListener('click', startGame);
+    nextBtn.addEventListener('click', moveNext);
+    finalBtn.addEventListener('click', showFinal);
+    resetAllBtn.addEventListener('click', resetAll);
+  </script>
+</body>
+</html>
